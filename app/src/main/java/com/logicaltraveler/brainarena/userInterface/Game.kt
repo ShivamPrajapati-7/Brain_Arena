@@ -23,8 +23,11 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +37,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,6 +50,7 @@ import com.logicaltraveler.brainarena.Logic.checkAnswer
 import com.logicaltraveler.brainarena.Logic.generateRandomQuestion
 import com.logicaltraveler.brainarena.ui.theme.DarkBrown
 import com.logicaltraveler.brainarena.ui.theme.softCream
+import kotlinx.coroutines.delay
 
 @Preview
 @Composable
@@ -62,6 +67,25 @@ fun Game(navController: NavController){
     val question = remember { mutableStateOf(generateRandomQuestion()) }
     val lives=remember { mutableStateOf(3) }
     val score=remember { mutableStateOf(0) }
+    var timeLeft by remember { mutableStateOf(30) }
+    var isTimerRunning by remember { mutableStateOf(true) }
+
+    LaunchedEffect(isTimerRunning,timeLeft) {
+
+        if(isTimerRunning && timeLeft>0)
+        {
+            delay(1000L)
+            timeLeft--
+        }
+        else if(timeLeft==0){
+            isTimerRunning=false
+        }
+
+    }
+
+    val min=timeLeft/60
+    val sec=timeLeft%60
+    val formatedTime=String.format(java.util.Locale.US,"%02d:%02d", min,sec)
 
     Surface() {
         Box{
@@ -76,7 +100,7 @@ fun Game(navController: NavController){
             Row(Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 LivesUI(lives.value)
-                TimerUI()
+                TimerUI(formatedTime)
                 ScoreUI(score.value)
             }
             Spacer(Modifier.height(20.dp))
@@ -100,6 +124,8 @@ fun Game(navController: NavController){
                     if(ischeck){
                         score.value++
                         Toast.makeText(context,"Correct Answer", Toast.LENGTH_SHORT).show()
+                        timeLeft=30
+                        isTimerRunning=true
                         inputAnswer.value=""
                         question.value=generateRandomQuestion()
                     }
@@ -172,12 +198,12 @@ private fun LivesUI(lives: Int) {
 //Timer Composable
 //@Preview
 @Composable
-private fun TimerUI() {
+private fun TimerUI(TimeText: String) {
     Box(contentAlignment = Alignment.Center)
     {
         Image(painterResource(R.drawable.timer), contentDescription = "Timer",
             Modifier.size(80.dp))
-        Text(text = "00:00",
+        Text(TimeText,
             Modifier.padding(top = 12.dp),
             fontWeight = FontWeight.Medium)
     }
@@ -300,3 +326,4 @@ private fun TextAreaUI(
     }
     
 }
+
