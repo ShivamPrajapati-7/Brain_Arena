@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.logicaltraveler.brainarena.Navigation.GameScreen
 import com.logicaltraveler.brainarena.R
 import com.logicaltraveler.brainarena.ui.theme.DarkGreen
 import com.logicaltraveler.brainarena.ui.theme.blur
@@ -51,45 +52,14 @@ fun Selection(navController: NavController)
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Button(
-                        onClick = {},
+                        onClick = {navController.navigate(GameScreen.Game.name)},
                         Modifier.padding(bottom = 50.dp),
                         contentPadding = PaddingValues(15.dp),
                         shape = RoundedCornerShape(20.dp),
                         border = BorderStroke(2.dp, DarkGreen),
                         colors = ButtonDefaults.buttonColors(blur)) {
                         Text(
-                            text = "Addition",
-                            color = DarkGreen,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-
-                    Button(
-                        onClick = {},
-                        Modifier.padding(bottom = 50.dp),
-                        contentPadding = PaddingValues(15.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(2.dp, DarkGreen),
-                        colors = ButtonDefaults.buttonColors(blur)) {
-                        Text(
-                            text = "Subtraction",
-                            color = DarkGreen,
-                            fontSize = 24.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-
-                    Button(
-                        onClick = {},
-                        shape = RoundedCornerShape(20.dp),
-                        contentPadding = PaddingValues(15.dp),
-                        border = BorderStroke(2.dp, DarkGreen),
-                        colors = ButtonDefaults.buttonColors(blur)) {
-                        Text(
-                            text = "Multiplication",
+                            text = "Start Game",
                             color = DarkGreen,
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold

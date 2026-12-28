@@ -7,6 +7,7 @@ import androidx.navigation.compose.rememberNavController
 import com.logicaltraveler.brainarena.userInterface.Game
 import com.logicaltraveler.brainarena.userInterface.Login
 import com.logicaltraveler.brainarena.userInterface.Registration
+import com.logicaltraveler.brainarena.userInterface.Score
 import com.logicaltraveler.brainarena.userInterface.Selection
 
 @Composable
@@ -27,6 +28,10 @@ fun gameNavigation() {
 
         composable(GameScreen.Game.name ){
             Game(navController)
+        }
+
+        composable(GameScreen.Score.name){
+            Score(navController)
         }
     }
 

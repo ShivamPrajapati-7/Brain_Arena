@@ -161,7 +161,7 @@ fun SubmitAnswerButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     text: String = "SUBMIT ANSWER",
-    enabled: Boolean = true
+    enabled: Boolean
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -294,13 +294,5 @@ fun SubmitAnswerButton(
                 }
             }
         }
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFD9F0FA)
-@Composable
-private fun SubmitAnswerButtonPreview() {
-    Box(modifier = Modifier.padding(24.dp)) {
-        SubmitAnswerButton(onClick = {})
     }
 }

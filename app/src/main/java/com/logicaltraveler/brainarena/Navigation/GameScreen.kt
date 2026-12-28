@@ -7,7 +7,8 @@ enum class GameScreen{
     Login,
     Registration,
     Selection,
-    Game;
+    Game,
+    Score;
 
     companion object{
         fun fomRoute(route: String?): GameScreen
@@ -16,6 +17,7 @@ enum class GameScreen{
             Registration.name-> Registration
             Selection.name-> Selection
             Game.name-> Game
+            Score.name-> Score
             null-> Login
             else ->throw IllegalArgumentException("Route $route is not recognise")
         }

@@ -48,6 +48,7 @@ import com.logicaltraveler.brainarena.Components.SubmitAnswerButton
 import com.logicaltraveler.brainarena.Logic.MathsQuestion
 import com.logicaltraveler.brainarena.Logic.checkAnswer
 import com.logicaltraveler.brainarena.Logic.generateRandomQuestion
+import com.logicaltraveler.brainarena.Navigation.GameScreen
 import com.logicaltraveler.brainarena.ui.theme.DarkBrown
 import com.logicaltraveler.brainarena.ui.theme.softCream
 import kotlinx.coroutines.delay
@@ -69,6 +70,8 @@ fun Game(navController: NavController){
     val score=remember { mutableStateOf(0) }
     var timeLeft by remember { mutableStateOf(30) }
     var isTimerRunning by remember { mutableStateOf(true) }
+    val higestScore by remember { mutableStateOf(0) }
+    var btndisable by remember { mutableStateOf(true) }
 
     LaunchedEffect(isTimerRunning,timeLeft) {
 
@@ -81,6 +84,22 @@ fun Game(navController: NavController){
             isTimerRunning=false
         }
 
+    }
+
+    if(timeLeft==0)
+    {
+        lives.value--
+        timeLeft=30
+        isTimerRunning=true
+        inputAnswer.value=""
+        question.value=generateRandomQuestion()
+    }
+    if (lives.value==0)
+    {
+        btndisable=false
+
+        isTimerRunning=false
+        navController.navigate(GameScreen.Score.name)
     }
 
     val min=timeLeft/60
@@ -105,7 +124,7 @@ fun Game(navController: NavController){
             }
             Spacer(Modifier.height(20.dp))
 
-            HighestScoreUI()
+            HighestScoreUI(higestScore)
 
             Spacer(Modifier.height(20.dp))
 
@@ -130,19 +149,14 @@ fun Game(navController: NavController){
                         question.value=generateRandomQuestion()
                     }
                     else {
-                        if(lives.value>0)
-                        {
-                            lives.value--
-                        }
-                        else{
-                            lives.value=0
-                        }
+                        lives.value--
                         Toast.makeText(context,"Wrong Answer", Toast.LENGTH_SHORT).show()
 
                     }
 //                    Log.d("answer",ischeck.toString())
                 },
-                Modifier.width(280.dp)
+                Modifier.width(280.dp),
+                enabled = btndisable
             )
         }
     }
@@ -241,7 +255,7 @@ private fun ScoreUI(Score: Int) {
 //Highest Score Composable
 //@Preview
 @Composable
-private fun HighestScoreUI() {
+private fun HighestScoreUI(HighestScore: Int) {
 
 Card(border = BorderStroke(1.dp, DarkBrown),
     colors = CardDefaults.cardColors(softCream),
@@ -251,7 +265,7 @@ Card(border = BorderStroke(1.dp, DarkBrown),
         Text(text = "Previous Highest Score : ",
             color = DarkBrown,
             fontWeight = FontWeight.Medium)
-        Text(text = "19",
+        Text(text = "$HighestScore",
             fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(2.dp))
         Image(painterResource(R.drawable.trophy),

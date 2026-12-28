@@ -8,9 +8,9 @@ import kotlin.random.Random
 
 //Answer is generating According to BODMAS
 fun generateRandomQuestion(): MathsQuestion{
-    val num1 = Random.nextInt(1,20)
-    val num2 = Random.nextInt(1,20)
-    val num3 = Random.nextInt(1,20)
+    val num1 = Random.nextInt(1,19)
+    val num2 = Random.nextInt(1,19)
+    val num3 = Random.nextInt(1,19)
     val operatorsList=listOf(MathsOperator.ADD, MathsOperator.Multiply, MathsOperator.Subtract,
         MathsOperator.Divide)
 
@@ -23,12 +23,14 @@ fun generateRandomQuestion(): MathsQuestion{
     var correctAnswer=0
     if(op1Prirority && !op2Prirority) {
         val rightSide =calculate(num1, num2, op1)
+        if (op1 == MathsOperator.Divide && rightSide == 0) return generateRandomQuestion()
        correctAnswer= calculate(rightSide, num3, op2)
 //        Log.d("answer" , "Answer of Right Side ${rightSide}")
 //        Log.d("answer" , "Answer with Right Side ${calculate(rightSide, num3, op2)}")
     }else{
         val leftSide=calculate(num2, num3, op2)
 //        Log.d("answer" , "Answer of Left Side $leftSide")
+        if(op2 == MathsOperator.Divide && leftSide==0) return generateRandomQuestion()
        correctAnswer= calculate(num1,leftSide,op2)
 //        Log.d("answer" , "Answer with Right Side ${calculate(num1,leftSide,op2)}")
     }
@@ -44,7 +46,7 @@ fun calculate(num1:Int , num2:Int, operator: MathsOperator) :Int{
         MathsOperator.ADD-> num1+num2
         MathsOperator.Subtract -> num1-num2
         MathsOperator.Multiply -> num1*num2
-        MathsOperator.Divide -> num1/num2
+        MathsOperator.Divide -> if (num2 != 0) num1 / num2 else 0
     }
 }
 
