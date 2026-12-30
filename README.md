@@ -8,7 +8,7 @@ An Android math quiz game built with **Jetpack Compose**, **Material 3**, **Navi
 
 Try the app or watch it in action — the folder below contains both the **APK** and **demo video**:
 
-- [Brain Arena — APK & Demo Video (One Drive)]((https://1drv.ms/f/c/06a5d13854c0d26c/IgBLT90E4BmyQYCk7uFShAjXAd9AYrIDs9--zyN9W2qgsZI))
+- [Brain Arena — APK & Demo Video (One Drive)](https://1drv.ms/f/c/06a5d13854c0d26c/IgBLT90E4BmyQYCk7uFShAjXAd9AYrIDs9--zyN9W2qgsZI)
 
 ---
 
