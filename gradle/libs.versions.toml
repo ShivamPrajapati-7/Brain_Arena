@@ -11,7 +11,6 @@ composeBom = "2026.02.01"
 googleGmsGoogleServices = "4.6.0"
 firebaseAuth = "25.0.0"
 firebaseFirestore = "27.3.0"
-material3 = "1.5.0"
 materialIconsCore = "1.7.8"
 
 [libraries]
@@ -31,7 +30,6 @@ androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-te
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version.ref = "firebaseAuth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore", version.ref = "firebaseFirestore" }
-androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
 androidx-compose-material-icons-core = { group = "androidx.compose.material", name = "material-icons-core", version.ref = "materialIconsCore" }
 
 [plugins]

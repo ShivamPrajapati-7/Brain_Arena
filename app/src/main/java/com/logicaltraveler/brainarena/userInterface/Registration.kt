@@ -134,12 +134,16 @@ fun Registration(navController: NavController)
                                 CredBtns(
                                     Modifier.fillMaxWidth(),
                                     {
-                                        registrationFirebaseLogic(fullName.value.trim(),
+                                        registrationFirebaseLogic(
+                                            fullName.value.trim(),
                                             email.value.trim(),
                                             password.value.trim(),
                                             confirmPassword.value.trim(),
-                                            context,navController)
-                                        isLoading=true
+                                            context,
+                                            navController
+                                        ) { loading ->
+                                            isLoading = loading
+                                        }
                                     },
                                     DarkGreen,
                                     "Register",
@@ -167,18 +171,28 @@ fun Registration(navController: NavController)
 
 }
 
-private fun registrationFirebaseLogic(username:String,email:String,password:String, confirmPassword:String, context: android.content.Context,navController: NavController)
-{
+private fun registrationFirebaseLogic(
+    username: String,
+    email: String,
+    password: String,
+    confirmPassword: String,
+    context: android.content.Context,
+    navController: NavController,
+    check: (Boolean) -> Unit
+) {
 
     if(username.isEmpty() || email.isEmpty() || password.isEmpty() || confirmPassword.isEmpty())
     {
+        check(false)
         Toast.makeText(context, "Fields can't be empty",Toast.LENGTH_SHORT).show()
     }
     else if(password != confirmPassword)
     {
+        check(false)
         Toast.makeText(context, "Confirm password not match" , Toast.LENGTH_SHORT).show()
     }
     else{
+        check(true)
         auth.createUserWithEmailAndPassword(email,password)
             .addOnSuccessListener { success->
                 val uid=success.user?.uid?.toString()
@@ -192,17 +206,22 @@ private fun registrationFirebaseLogic(username:String,email:String,password:Stri
                         .document(uid)
                         .set(user)
                         .addOnSuccessListener {success->
+                            check(false)
                             Toast.makeText(context,"User Registration Successful",Toast.LENGTH_SHORT).show()
                             navController.navigate(GameScreen.Selection.name)
                         }
                         .addOnFailureListener {fail->
+                            check(false)
                             val failmessage=fail.localizedMessage
                             Toast.makeText(context,failmessage,Toast.LENGTH_SHORT).show()
                         }
 
+                } else {
+                    check(false)
                 }
             }
             .addOnFailureListener { fail->
+                check(false)
                 val message=fail.localizedMessage
                 Toast.makeText(context,message, Toast.LENGTH_SHORT).show()
             }

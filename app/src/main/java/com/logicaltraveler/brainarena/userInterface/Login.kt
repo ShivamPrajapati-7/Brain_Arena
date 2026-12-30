@@ -203,9 +203,11 @@ private fun firebaseLogic(email:String, password:String,context: Context,navCont
         auth= Firebase.auth
         auth.signInWithEmailAndPassword(email, password)
             .addOnSuccessListener { success->
+                check(false)
                 navController.navigate(GameScreen.Selection.name)
             }
             .addOnFailureListener { fail->
+                check(false)
                 Toast.makeText(context,"Authentication Error : $fail", Toast.LENGTH_SHORT).show()
             }
     }

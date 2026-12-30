@@ -86,13 +86,17 @@ fun Game(navController: NavController){
     val db= Firebase.firestore
     val auth= Firebase.auth
 
-    val uid=auth.currentUser?.uid.toString()
+    val uid = auth.currentUser?.uid
 
-    db.collection("brain_Arena_Users").document(uid).get()
-        .addOnSuccessListener {success->
-            higestScore=success.get("Score")?.toString()?.toIntOrNull()?:0
+    LaunchedEffect(uid) {
+        if (uid != null) {
+            db.collection("brain_Arena_Users").document(uid).get()
+                .addOnSuccessListener { success ->
+                    higestScore = success.get("Score")?.toString()?.toIntOrNull() ?: 0
+                }
+                .addOnFailureListener { }
         }
-        .addOnFailureListener {fail->  }
+    }
 
     LaunchedEffect(isTimerRunning,timeLeft) {
 

@@ -40,7 +40,6 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.material3)
     implementation(libs.firebase.firestore)
     val nav_version = "2.10.2"
     implementation(platform(libs.androidx.compose.bom))

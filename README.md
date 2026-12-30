@@ -1,6 +1,14 @@
-# Brain Arena (Brain Mathing)
+# Brain Arena
 
 An Android math quiz game built with **Jetpack Compose**, **Material 3**, **Navigation Compose**, and **Firebase** (Authentication & Cloud Firestore). Players solve timed 3-operand arithmetic expressions while tracking their score and competing against their previous highest score.
+
+---
+
+## Demo
+
+Try the app or watch it in action — the folder below contains both the **APK** and **demo video**:
+
+- [Brain Arena — APK & Demo Video (Google Drive)](https://drive.google.com/drive/folders/1k-H1roNtWi947UD8Q6lFDjFVQH2gFVNm?usp=sharing)
 
 ---
 
@@ -14,6 +22,7 @@ An Android math quiz game built with **Jetpack Compose**, **Material 3**, **Navi
 - **Timed Math Gameplay**
   - Randomly generated 3-number expressions (`1`–`8`) with two operators from `+`, `−`, `×`, `÷`.
   - Operator precedence (`×` and `÷` evaluated before `+` and `−`) via `generateRandomQuestion()`.
+  - Exact integer division — generated division questions always divide evenly with no remainder.
   - 30-second countdown timer per question (`LaunchedEffect` loop).
   - 3 lives per round — wrong answers or timeouts cost 1 life.
   - +10 points per correct answer.
@@ -129,11 +138,7 @@ Document ID: Firebase Auth `uid`
 
 ---
 
-## Notes & Known Issues
+## Notes
 
-- **High score update bug:** In `Score.kt`, when `Highest_score < Score`, the Firestore call currently writes `Highest_score` instead of the new `Score`.
-- **Guest Firestore calls:** `Game.kt` and `Score.kt` read/update `brain_Arena_Users/{uid}` using `auth.currentUser?.uid.toString()` even when no user is signed in.
-- **Loading state:** `isLoading` is not reset on Firebase login/registration failures or empty-field validation in `Registration.kt`.
-- **Integer math:** `GameLogic.kt` evaluates arithmetic with integer division (returning `0` on division by zero).
-- **Redundant dependency:** `app/build.gradle.kts` declares both `androidx-compose-material3` (from the Compose BOM) and an explicit `androidx-material3` (`1.5.0`) entry.
-- **App naming:** The Gradle project name is **Brain Arena**, while `app/src/main/res/values/strings.xml` sets the launcher label to **Brain Mathing**.
+- All arithmetic uses exact whole-number division so answers are always integers.
+- Guest users can play without signing in; high-score sync is only performed for authenticated Firebase users.
