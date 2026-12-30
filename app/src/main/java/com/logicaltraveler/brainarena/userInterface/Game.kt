@@ -16,9 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -37,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.tooling.preview.Preview
@@ -45,7 +52,9 @@ import androidx.compose.ui.unit.sp
 import com.logicaltraveler.brainarena.R
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
-import com.logicaltraveler.brainarena.Components.SubmitAnswerButton
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
 import com.logicaltraveler.brainarena.Logic.MathsQuestion
 import com.logicaltraveler.brainarena.Logic.checkAnswer
 import com.logicaltraveler.brainarena.Logic.generateRandomQuestion
@@ -62,6 +71,7 @@ private fun GamePreview() {
 }
 
 
+
 @Composable
 fun Game(navController: NavController){
     val inputAnswer = remember { mutableStateOf("") }
@@ -71,8 +81,18 @@ fun Game(navController: NavController){
     val score=remember { mutableStateOf(0) }
     var timeLeft by remember { mutableStateOf(30) }
     var isTimerRunning by remember { mutableStateOf(true) }
-    val higestScore by remember { mutableStateOf(0) }
+    var higestScore by remember { mutableStateOf(0) }
     var btndisable by remember { mutableStateOf(true) }
+    val db= Firebase.firestore
+    val auth= Firebase.auth
+
+    val uid=auth.currentUser?.uid.toString()
+
+    db.collection("brain_Arena_Users").document(uid).get()
+        .addOnSuccessListener {success->
+            higestScore=success.get("Score")?.toString()?.toIntOrNull()?:0
+        }
+        .addOnFailureListener {fail->  }
 
     LaunchedEffect(isTimerRunning,timeLeft) {
 
@@ -103,7 +123,7 @@ fun Game(navController: NavController){
         btndisable=false
 
         isTimerRunning=false
-        navController.navigate("${ GameScreen.Score.name }/${score.value}"){
+        navController.navigate("${ GameScreen.Score.name }/${score.value}/${higestScore}"){
             Log.d("score" , "Sender Score : ${score.value}")
             popUpTo(GameScreen.Game.name) { inclusive=true }
         }
@@ -137,35 +157,37 @@ fun Game(navController: NavController){
 
             QuestionWindowUI(question.value)
             Spacer(Modifier.height(20.dp))
+            val submitAnswer = {
+                val isCorrect = checkAnswer(inputAnswer.value, question.value)
+                if (isCorrect) {
+                    score.value += 10
+                    Toast.makeText(context, "Correct Answer", Toast.LENGTH_SHORT).show()
+                    timeLeft = 30
+                    isTimerRunning = true
+                    inputAnswer.value = ""
+                    question.value = generateRandomQuestion()
+                } else {
+                    lives.value--
+                    Toast.makeText(context, "Wrong Answer", Toast.LENGTH_SHORT).show()
+                    inputAnswer.value = ""
+                }
+            }
+
             TextAreaUI(
                 inputAnswer = inputAnswer.value,
-                onValueChange = { inputAnswer.value = it }
+                onValueChange = { inputAnswer.value = it },
+                btndisable = btndisable,
+                onSubmit = submitAnswer
             )
             Spacer(Modifier.height(20.dp))
 
             SubmitAnswerButton(
-                {
-//                    Log.d("answer", "User Answer : ${ inputAnswer.value }")
-                    val ischeck =checkAnswer(inputAnswer.value, question.value )
-                    if(ischeck){
-                        score.value+=10
-                        Toast.makeText(context,"Correct Answer", Toast.LENGTH_SHORT).show()
-                        timeLeft=30
-                        isTimerRunning=true
-                        inputAnswer.value=""
-                        question.value=generateRandomQuestion()
-                    }
-                    else {
-                        lives.value--
-                        Toast.makeText(context,"Wrong Answer", Toast.LENGTH_SHORT).show()
-
-                    }
-//                    Log.d("answer",ischeck.toString())
-                    //Log.d("answer","Input Answer $inputAnswer")
-                },
-                Modifier.width(280.dp),
+                onClick = submitAnswer,
+                modifier = Modifier.width(280.dp),
                 enabled = btndisable
             )
+
+
         }
     }
 
@@ -322,7 +344,9 @@ private fun QuestionWindowUI(question: MathsQuestion) {
 @Composable
 private fun TextAreaUI(
     inputAnswer: String,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    btndisable: Boolean,
+    onSubmit: () -> Unit
 ) {
 
     Box(Modifier.width(300.dp),
@@ -339,13 +363,63 @@ private fun TextAreaUI(
                 onValueChange = onValueChange,
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
-                textStyle = TextStyle(fontSize = 16.sp, color = DarkBrown)
+                textStyle = TextStyle(fontSize = 16.sp, color = DarkBrown) ,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number, // or KeyboardType.SignedNumber for negative answers
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (btndisable && inputAnswer.isNotBlank()) {
+                            onSubmit()
+                        }
+                    }
+                )
             )
         }
 
     }
     
+}
+
+@Composable
+fun SubmitAnswerButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.height(54.dp),
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0xFF34A853),
+            contentColor = Color.White,
+            disabledContainerColor = Color(0xFFA5D6A7),
+            disabledContentColor = Color.White.copy(alpha = 0.7f)
+        ),
+        border = BorderStroke(
+            width = 2.dp,
+            color = if (enabled) Color(0xFF1B5E20) else Color(0xFF81C784)
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 4.dp,
+            pressedElevation = 1.dp
+        )
+    ) {
+        Icon(
+            imageVector = Icons.Default.CheckCircle,
+            contentDescription = "Submit",
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = "SUBMIT ANSWER",
+            fontSize = 16.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+    }
 }
 

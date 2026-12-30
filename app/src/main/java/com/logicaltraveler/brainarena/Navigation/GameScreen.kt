@@ -16,7 +16,6 @@ enum class GameScreen() {
             Selection.name-> Selection
             Game.name-> Game
             Score.name-> Score
-            null-> Login
             else ->throw IllegalArgumentException("Route $route is not recognise")
         }
     }

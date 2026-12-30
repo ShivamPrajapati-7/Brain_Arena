@@ -3,32 +3,28 @@ package com.logicaltraveler.brainarena.userInterface
 
 import android.R.attr.strokeWidth
 import android.util.Log
+import androidx.annotation.RestrictTo
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PaintingStyle.Companion.Stroke
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
+
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -40,8 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.google.apps.card.v1.Button
 import com.google.apps.card.v1.Columns
-import com.logicaltraveler.brainarena.Components.SubmitAnswerButton
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
 import com.logicaltraveler.brainarena.Navigation.GameScreen
 import com.logicaltraveler.brainarena.R
 import com.logicaltraveler.brainarena.ui.theme.Blue
@@ -50,19 +49,33 @@ import com.logicaltraveler.brainarena.ui.theme.DarkBrown
 import com.logicaltraveler.brainarena.ui.theme.softCream
 import com.logicaltraveler.brainarena.ui.theme.statusbarcolor
 
-//@Preview
-//@Composable
-//private fun ScorePreview() {
-//    val navController= rememberNavController()
-//    Score(navController)
-//
-//}
 
 
 @Composable
 fun Score(navController: NavController,
-          Score:Int) {
+          Score:Int,
+          Highest_score:Int) {
 
+    val auth= Firebase.auth
+    val db= Firebase.firestore
+    val uid=auth.currentUser?.uid.toString()
+
+    if(Highest_score<Score){
+        db.collection("brain_Arena_Users")
+            .document(uid)
+            .update("Score",Highest_score)
+
+    }
+
+    ScoreContent(navController, Score, Highest_score)
+}
+
+@Composable
+private fun ScoreContent(
+    navController: NavController,
+    Score: Int,
+    Highest_score: Int
+) {
     Surface(Modifier.fillMaxSize()){
         Box(){
             Image(painterResource(R.drawable.backgroundv2),
@@ -70,13 +83,45 @@ fun Score(navController: NavController,
                 contentScale = ContentScale.Crop)
         }
 
-        Column() {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(){
                 Image(painterResource(R.drawable.gameover),
                     "Game Over")
             }
             ScoreboardUI(navController,Score)
             Log.d("score" , "Reciver Score : $Score")
+
+            Card(border = BorderStroke(2.dp, DarkBrown),
+                colors = CardDefaults.cardColors(softCream),
+                elevation = CardDefaults.cardElevation(10.dp),
+                shape = RoundedCornerShape(10.dp)) {
+                Column(Modifier.padding(horizontal = 7.dp, vertical = 5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally){
+                    Text(text = "Previous Highest Score ",
+                        color = DarkBrown,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Medium)
+                    Text(text = "$Highest_score",
+                        Modifier.padding(top=10.dp),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 34.sp)
+                    Spacer(Modifier.width(2.dp))
+                }
+            }
+            Spacer(Modifier.height(30.dp))
+
+            androidx.compose.material3.Button(
+                onClick = {
+                    navController.navigate(GameScreen.Game.name){
+                        popUpTo("${GameScreen.Score.name}/{score}/{highest_score}"){inclusive=true}
+                    }
+                },
+                modifier = Modifier.width(300.dp)
+
+            ){
+                Text(text = "Play Again")
+            }
+
         }
     }
 }
@@ -89,7 +134,7 @@ private fun ScoreboardUI(navController: NavController,score:Int) {
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
-            Box(Modifier.height(400.dp))
+            Box(Modifier.height(290.dp))
             {
 
                 Box(Modifier.padding(top = 20.dp))
@@ -120,19 +165,9 @@ private fun ScoreboardUI(navController: NavController,score:Int) {
                     }
 
                 }
-                Box(Modifier.fillMaxSize()) {
-                    Box(Modifier.padding().align(Alignment.BottomEnd))
-                    {
-                        Image(
-                            painterResource(R.drawable.extendedboard),
-                            null
-                        )
-
-                    }
-                }
                 Box(
-                    Modifier.fillMaxSize().padding(top = 120.dp),
-                    contentAlignment = Alignment.TopCenter
+                    Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 )
                 {
                     Box(modifier = Modifier) {
@@ -157,15 +192,8 @@ private fun ScoreboardUI(navController: NavController,score:Int) {
                 }
 
             }
-            Spacer(Modifier.height(30.dp))
-            SubmitAnswerButton(
-                {
-                    navController.navigate(GameScreen.Game.name)
-                },
-                text = "Play Again",
-                enabled = true,
-                modifier = Modifier.width(300.dp)
-            )
+
+
         }
 
 

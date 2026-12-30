@@ -134,13 +134,22 @@ fun Login(navController: NavController) {
                         CredBtns(
                             Modifier.fillMaxWidth(),
                             {
-                                isLoading = true
+
                                 firebaseLogic(
                                     email = EmailState.value.trim(),
                                     password.value.trim(),
                                     context,
                                     navController
                                 )
+                                {check->
+                                    if (check)
+                                    {
+                                        isLoading = true
+                                    }
+                                    else{
+                                        isLoading=false
+                                    }
+                                }
                             },
                             DarkGreen,
                             "Login",
@@ -182,13 +191,15 @@ fun Login(navController: NavController) {
 
 
 
-private fun firebaseLogic(email:String, password:String,context: Context,navController: NavController)
+private fun firebaseLogic(email:String, password:String,context: Context,navController: NavController, check:(Boolean)->Unit)
 {
     if(email.isEmpty() || password.isEmpty())
     {
+        check(false)
         Toast.makeText(context,"Email or password fields can't be empty",Toast.LENGTH_SHORT).show()
     }
     else{
+        check(true)
         auth= Firebase.auth
         auth.signInWithEmailAndPassword(email, password)
             .addOnSuccessListener { success->
