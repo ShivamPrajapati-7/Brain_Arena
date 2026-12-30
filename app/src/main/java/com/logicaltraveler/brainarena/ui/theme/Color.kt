@@ -11,6 +11,7 @@ val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
 
 val statusbarcolor=Color(0xFF71D0FF)
+val Blue=Color(0xFF226283)
 val navbarColor=Color(0xFFFFFFFF)
 val blur=Color(0x6FFFFFFF)
 val DarkGreen=Color(0xFF305E1F)

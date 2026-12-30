@@ -4,6 +4,6 @@ enum class MathsOperator(val Symbol:String)
 {
     ADD("+"),
     Subtract("-"),
-    Multiply("*"),
-    Divide("/");
+    Multiply("×"),
+    Divide("÷");
 }

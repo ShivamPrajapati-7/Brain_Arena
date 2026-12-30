@@ -1,8 +1,6 @@
 package com.logicaltraveler.brainarena.Navigation
 
-import android.health.connect.datatypes.ExerciseRoute
-
-enum class GameScreen{
+enum class GameScreen() {
 
     Login,
     Registration,

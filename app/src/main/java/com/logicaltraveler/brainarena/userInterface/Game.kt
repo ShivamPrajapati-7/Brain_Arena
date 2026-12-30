@@ -1,5 +1,6 @@
 package com.logicaltraveler.brainarena.userInterface
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -91,15 +92,21 @@ fun Game(navController: NavController){
         lives.value--
         timeLeft=30
         isTimerRunning=true
-        inputAnswer.value=""
-        question.value=generateRandomQuestion()
+       if(lives.value<1)
+       {
+           inputAnswer.value=""
+           question.value=generateRandomQuestion()
+       }
     }
     if (lives.value==0)
     {
         btndisable=false
 
         isTimerRunning=false
-        navController.navigate(GameScreen.Score.name)
+        navController.navigate("${ GameScreen.Score.name }/${score.value}"){
+            Log.d("score" , "Sender Score : ${score.value}")
+            popUpTo(GameScreen.Game.name) { inclusive=true }
+        }
     }
 
     val min=timeLeft/60
@@ -141,7 +148,7 @@ fun Game(navController: NavController){
 //                    Log.d("answer", "User Answer : ${ inputAnswer.value }")
                     val ischeck =checkAnswer(inputAnswer.value, question.value )
                     if(ischeck){
-                        score.value++
+                        score.value+=10
                         Toast.makeText(context,"Correct Answer", Toast.LENGTH_SHORT).show()
                         timeLeft=30
                         isTimerRunning=true
@@ -154,6 +161,7 @@ fun Game(navController: NavController){
 
                     }
 //                    Log.d("answer",ischeck.toString())
+                    //Log.d("answer","Input Answer $inputAnswer")
                 },
                 Modifier.width(280.dp),
                 enabled = btndisable
